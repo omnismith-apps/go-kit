@@ -261,3 +261,17 @@ func TestApply_LogsComponentWhenSet(t *testing.T) {
 		})
 	}
 }
+
+// A reference line shows the target and then the component.
+func TestRender_ReferenceWithComponent(t *testing.T) {
+	d := withLink()
+	for i := range d.Attributes {
+		if d.Attributes[i].Slug == "a_gadget_host" {
+			d.Attributes[i].Component = "gadget"
+		}
+	}
+	text := schema.Diff(d, schema.Current{}).Text()
+	if !strings.Contains(text, "+ attribute a_gadget_host (reference → host) → gadget  [gadget]\n") {
+		t.Fatalf("plan text:\n%s", text)
+	}
+}
