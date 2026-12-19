@@ -182,6 +182,9 @@ What this means for your code and tests:
   `{id, slug, value, custom_value, reference_entity_id}`. Number dimensions come back as
   strings in both shapes (`"16"`, `"31820"`). The SDK decodes both shapes through the
   `EntityResponseAttributeValues` union. `omni.Client.EntityValues` accepts both.
+- **An empty projection is `attribute_values: {}`.** The API leaves out empty values. When
+  every requested field is empty, the object is empty. SDK v1.0.20 cannot decode it (the oneOf
+  decoder fails on HTTP 200). `EntityValues` then reads the raw body and returns an empty map.
 - **`fields` is an array parameter.** The OpenAPI contract declares it
   `type: array, style: form, explode: false`. That means one parameter with comma-separated
   values, `fields=a,b`, and the generated SDK sends it so. The server also accepts

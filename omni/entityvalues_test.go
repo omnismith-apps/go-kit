@@ -44,3 +44,24 @@ func TestEntityValues(t *testing.T) {
 		t.Fatal("unknown entity must fail")
 	}
 }
+
+// EntityValues returns an empty map for a record whose projected values are
+// all empty. The API then sends `attribute_values: {}`, which the SDK cannot
+// decode (confirmed against the real API with SDK v1.0.20).
+func TestEntityValues_EmptyProjection(t *testing.T) {
+	srv := omnitest.New()
+	defer srv.Close()
+	srv.AddAttribute("hostname", "string")
+	srv.AddAttribute("state", "string")
+	srv.AddTemplate("host", "Host", "hostname", "state")
+	id := srv.AddEntity("host", map[string]any{"hostname": "box"}, "")
+	c := newClient(t, srv, omnitest.Token, omnitest.ProjectID)
+
+	got, err := c.EntityValues(context.Background(), id, "state")
+	if err != nil {
+		t.Fatalf("empty projection: %v", err)
+	}
+	if len(got) != 0 {
+		t.Fatalf("empty projection: %v, want an empty map", got)
+	}
+}

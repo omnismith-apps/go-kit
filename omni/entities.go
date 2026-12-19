@@ -260,6 +260,9 @@ func (c *Client) EntityValues(ctx context.Context, entityID string, slugs ...str
 		req = req.Fields(slugs)
 	}
 	res, resp, err := req.Execute() //nolint:bodyclose // Execute drains and closes the body
+	if vals, ok := valuesDespiteDecodeError(resp, err); ok {
+		return vals, nil
+	}
 	if err != nil {
 		return nil, mapErr("get entity", resp, err)
 	}
@@ -278,4 +281,55 @@ func (c *Client) EntityValues(ctx context.Context, entityID string, slugs ...str
 		}
 	}
 	return out, nil
+}
+
+// valuesDespiteDecodeError reads the attribute values of a 2xx entity
+// response that the SDK could not decode. The oneOf decoder of SDK v1.0.20
+// rejects an empty attribute_values object. The API sends that object when
+// every projected value is empty (see docs/omnismith-api-notes.md).
+func valuesDespiteDecodeError(resp *http.Response, err error) (map[string]string, bool) {
+	var gen *omnismithsdk.GenericOpenAPIError
+	if err == nil || resp == nil || resp.StatusCode/100 != 2 || !errors.As(err, &gen) {
+		return nil, false
+	}
+	var body struct {
+		Values json.RawMessage `json:"attribute_values"`
+	}
+	if json.Unmarshal(gen.Body(), &body) != nil {
+		return nil, false
+	}
+	out := map[string]string{}
+	var compact map[string]json.RawMessage
+	if json.Unmarshal(body.Values, &compact) == nil {
+		for k, raw := range compact {
+			out[k] = rawText(raw)
+		}
+		return out, true
+	}
+	var verbose []struct {
+		Slug  string          `json:"slug"`
+		Value json.RawMessage `json:"value"`
+	}
+	if json.Unmarshal(body.Values, &verbose) == nil {
+		for _, v := range verbose {
+			if v.Slug != "" {
+				out[v.Slug] = rawText(v.Value)
+			}
+		}
+		return out, true
+	}
+	return nil, false
+}
+
+// rawText renders a JSON value as text: a string without its quotes, null as
+// an empty string, and any other value as its JSON text.
+func rawText(raw json.RawMessage) string {
+	var s string
+	if json.Unmarshal(raw, &s) == nil {
+		return s
+	}
+	if string(raw) == "null" {
+		return ""
+	}
+	return string(raw)
 }
