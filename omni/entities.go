@@ -14,7 +14,9 @@ import (
 
 // EntitySummary is one record that FindEntities found.
 type EntitySummary struct {
-	ID        string
+	// ID is the id of the record.
+	ID string
+	// CreatedAt is the time that the platform created the record.
 	CreatedAt time.Time
 	// Key is the external key of the record, or "" when it has none.
 	Key string
@@ -144,6 +146,7 @@ func (c *Client) SetEntityKey(ctx context.Context, entityID, key string) error {
 // KeyedEntity is the id and the external key of one record, with the stored
 // ids of the list and reference attributes that the search asked for.
 type KeyedEntity struct {
+	// ID is the id of the record. Key is its external key.
 	ID, Key string
 	// Links maps an attribute slug to a list item id or a referenced entity id.
 	Links map[string]string
@@ -199,7 +202,9 @@ func (c *Client) RecordsWhereTrue(ctx context.Context, templateSlug, boolSlug st
 
 // ChartPoint is one bucket of a metric series.
 type ChartPoint struct {
-	At    time.Time
+	// At is the start time of the bucket.
+	At time.Time
+	// Value is the aggregated value of the bucket.
 	Value float64
 }
 

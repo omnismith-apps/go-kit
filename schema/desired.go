@@ -33,7 +33,9 @@ var kinds = []Kind{KindText, KindNumber, KindBoolean, KindDate, KindDatetime, Ki
 
 // Desired is the schema that the application wants to exist.
 type Desired struct {
-	Templates  []DesiredTemplate
+	// Templates are the templates that must exist.
+	Templates []DesiredTemplate
+	// Attributes are the attributes that must exist.
 	Attributes []DesiredAttribute
 }
 
@@ -46,6 +48,7 @@ type DesiredTemplate struct {
 
 // DesiredAttribute is an attribute that must exist and be bound to Templates.
 type DesiredAttribute struct {
+	// Slug identifies the attribute. The reconciler matches by slug only.
 	Slug        string
 	Name        string
 	Description string

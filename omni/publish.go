@@ -10,15 +10,20 @@ import (
 
 // Metric is one metric observation.
 type Metric struct {
-	Slug  string
+	// Slug is the slug of the metric attribute.
+	Slug string
+	// Value is a decimal number as a string, for example "42.5".
 	Value string
-	At    time.Time
+	// At is the time of the observation.
+	At time.Time
 }
 
 // Backfill is one dimension value with the time it was observed.
 type Backfill struct {
+	// Value is a string or a bool.
 	Value any
-	At    time.Time
+	// At is the time that the platform records as the update time of the value.
+	At time.Time
 }
 
 // stamp renders an observation time the way the platform accepts it: UTC,

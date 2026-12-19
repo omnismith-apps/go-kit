@@ -8,8 +8,10 @@ import (
 // Policy is how long a reader waits for its write to become visible: it reads
 // once immediately, then once after each delay in turn.
 type Policy struct {
+	// Delays are the waits between the reads. The reader reads once more after each one.
 	Delays []time.Duration
-	Sleep  func(ctx context.Context, d time.Duration) error
+	// Sleep waits for a delay. A nil Sleep means the function Sleep of this package.
+	Sleep func(ctx context.Context, d time.Duration) error
 }
 
 // Default waits up to about 3s in total, backing off from 100ms — an order of

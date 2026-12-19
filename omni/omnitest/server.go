@@ -20,17 +20,21 @@ const (
 
 // Request is one recorded request.
 type Request struct {
+	// Method is the HTTP method.
 	Method string
-	Path   string
-	Body   string
+	// Path is the URL path without the base URL.
+	Path string
+	// Body is the request body.
+	Body string
 }
 
 // Fault is an injected failure for the next matching request.
 type Fault struct {
 	// Method/PathPrefix select the request; empty matches anything.
 	Method, PathPrefix string
-	Status             int
-	Body               string
+	// Status is the HTTP status of the answer. Body is the body of the answer.
+	Status int
+	Body   string
 	// Times is how many matching requests fail (default 1).
 	Times int
 }
@@ -68,6 +72,7 @@ type Server struct {
 	// a path that reads back its own write should set a lag. Seeded state
 	// (AddEntity, AddTemplate, …) is visible at once.
 	SearchLag int
+	// SchemaLag is the number of discovery reads that do not show a schema write yet.
 	SchemaLag int
 	// UpsertRace makes the next UpsertRace upserts by key answer 409, as the
 	// platform does when a concurrent write took the key and its own retry

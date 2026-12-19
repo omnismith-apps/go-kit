@@ -7,15 +7,18 @@ import (
 // Current is the project schema as read from discovery, keyed by slug.
 // The reconciler cannot see templates and attributes without a slug.
 type Current struct {
-	Templates  map[string]CurrentTemplate
+	// Templates are the existing templates, keyed by slug.
+	Templates map[string]CurrentTemplate
+	// Attributes are the existing attributes, keyed by slug.
 	Attributes map[string]CurrentAttribute
 }
 
 // CurrentTemplate is an existing template.
 type CurrentTemplate struct {
-	ID           string
-	Slug         string
-	Name         string
+	ID   string
+	Slug string
+	Name string
+	// AttributeIDs are the ids of the attributes that are bound to the template.
 	AttributeIDs []string
 }
 
@@ -23,10 +26,12 @@ type CurrentTemplate struct {
 // reported by discovery (string, number, boolean, datetime, date, list,
 // metric, reference, file, image, markdown).
 type CurrentAttribute struct {
-	ID      string
-	Slug    string
-	Name    string
-	Type    string
+	ID   string
+	Slug string
+	Name string
+	// Type is the semantic type string of the discovery endpoint.
+	Type string
+	// Options are the values of the options of a list attribute.
 	Options []string
 	// OptionIDs maps a list option's value to its item id.
 	OptionIDs map[string]string
@@ -110,10 +115,14 @@ func (a Action) Slug() string {
 
 // Conflict is an existing attribute whose kind contradicts the desired schema.
 type Conflict struct {
-	Slug      string `json:"attribute"`
+	// Slug is the slug of the attribute.
+	Slug string `json:"attribute"`
+	// Component is the label of the part of the application that declares the attribute.
 	Component string `json:"component,omitempty"`
-	Expected  string `json:"expected"`
-	Actual    string `json:"actual"`
+	// Expected is the kind that the desired schema declares.
+	Expected string `json:"expected"`
+	// Actual is the type of the existing attribute.
+	Actual string `json:"actual"`
 }
 
 // Error renders the conflict for humans.
@@ -126,7 +135,9 @@ func (c Conflict) Error() string {
 
 // Plan is the ordered result of a diff.
 type Plan struct {
-	Actions   []Action   `json:"actions"`
+	// Actions are the additive steps, in the order that Apply runs them.
+	Actions []Action `json:"actions"`
+	// Conflicts are the existing attributes that contradict the desired schema.
 	Conflicts []Conflict `json:"conflicts"`
 }
 
@@ -154,9 +165,12 @@ func (p Plan) PendingOptions() map[string]map[string]bool {
 // ListItems maps attribute slug → option value → list item id, which a caller
 // needs to write list values.
 type Resolved struct {
-	Templates  map[string]string
+	// Templates maps a template slug to its id.
+	Templates map[string]string
+	// Attributes maps an attribute slug to its id.
 	Attributes map[string]string
-	ListItems  map[string]map[string]string
+	// ListItems maps an attribute slug and an option value to the id of the list item.
+	ListItems map[string]map[string]string
 }
 
 // ResolvedFrom builds the id maps from a current schema, for callers that

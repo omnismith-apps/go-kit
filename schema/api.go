@@ -43,6 +43,7 @@ type CreateAttributeParams struct {
 	Name        string
 	Description string
 	Kind        Kind
+	// TemplateIDs are the ids of the templates that the attribute binds to at creation.
 	TemplateIDs []string
 	// RefTemplateID and RefDisplayID are a reference's target template and
 	// display attribute; empty for other kinds.

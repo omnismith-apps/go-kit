@@ -30,9 +30,13 @@ var (
 
 // APIError is any non-2xx answer from Omnismith, decoded from its RFC 7807 body.
 type APIError struct {
+	// Status is the HTTP status code.
 	Status int
-	Code   string
-	Title  string
+	// Code is the machine-readable error code of the platform, for example "no_project_selected".
+	Code string
+	// Title is the short summary of the error.
+	Title string
+	// Detail is the explanation of this occurrence of the error.
 	Detail string
 	// Fields holds the 422 field errors, keyed by field name.
 	Fields map[string][]string

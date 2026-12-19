@@ -15,7 +15,10 @@ import (
 const maxRereads = 5
 
 // ConflictError is returned by Apply when the plan has conflicts.
-type ConflictError struct{ Conflicts []Conflict }
+type ConflictError struct {
+	// Conflicts are the conflicts of the plan.
+	Conflicts []Conflict
+}
 
 // Error lists the conflicts.
 func (e *ConflictError) Error() string {
@@ -31,14 +34,19 @@ type ActionResult struct {
 	Action Action
 	// Skipped is true when the object turned out to exist already.
 	Skipped bool
-	Err     error
+	// Err is the error of the action, when it failed.
+	Err error
 }
 
 // Result reports what Apply did.
 type Result struct {
-	Done     []ActionResult
-	Failed   *ActionResult // set when Apply returned an error mid-plan
-	Rereads  int
+	// Done lists the actions that ran or that turned out to be done already.
+	Done []ActionResult
+	// Failed is set when Apply returned an error in the middle of the plan.
+	Failed *ActionResult
+	// Rereads is the number of times that Apply read the schema again after a create was refused.
+	Rereads int
+	// Resolved holds the ids of the objects that Apply created or found.
 	Resolved Resolved
 }
 

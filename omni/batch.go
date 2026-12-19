@@ -13,18 +13,25 @@ const MaxBatch = 100
 
 // Upsert is one create-or-update by external key in a batch.
 type Upsert struct {
+	// Template is the slug of the template.
 	Template string
-	Key      string
-	Attrs    map[string]any
+	// Key is the external key of the record.
+	Key string
+	// Attrs maps an attribute slug to its value.
+	Attrs map[string]any
 }
 
 // UpsertResult is the outcome of one Upsert. Err is set when the platform
 // refused this operation. The other operations of the batch are not affected.
 type UpsertResult struct {
-	Key     string
-	ID      string
+	// Key is the external key of the operation.
+	Key string
+	// ID is the id of the record.
+	ID string
+	// Created is true when the operation created the record.
 	Created bool
-	Err     error
+	// Err is the error of this operation, if the platform refused it.
+	Err error
 }
 
 // errNoResult is the error of an operation that the batch answer did not report.
