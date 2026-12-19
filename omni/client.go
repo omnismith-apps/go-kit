@@ -24,23 +24,23 @@ const DefaultRetries = 3
 // DefaultAppName is the User-Agent product name when Settings.AppName is empty.
 const DefaultAppName = "go-kit"
 
-// Settings configures a Client. Token and ProjectID are secrets/tenant ids and
-// must never be logged.
+// Settings configures a Client. Token and ProjectID are secrets and tenant ids.
+// Never log them.
 type Settings struct {
-	BaseURL   string
-	Token     string
-	ProjectID string
+	BaseURL   string        // "" = DefaultBaseURL
+	Token     string        // required: the access token
+	ProjectID string        // required: the project id
 	Timeout   time.Duration // per attempt; 0 = 15s
-	Retries   int           // transient retries; <0 = none
+	Retries   int           // transient retries; 0 or less = none
 	AppName   string        // for the User-Agent; "" = DefaultAppName
 	Version   string        // for the User-Agent; "" = "dev"
-	Logger    *slog.Logger
+	Logger    *slog.Logger  // nil = slog.Default()
 	// Transport is the base round tripper (nil = http.DefaultTransport).
 	Transport http.RoundTripper
 }
 
-// Client implements schema.API (and, later, the entity operations) on top of
-// the official SDK.
+// Client is a client for the Omnismith API. It implements schema.API and the
+// entity operations on top of the official SDK.
 type Client struct {
 	sdk *omnismithsdk.APIClient
 	log *slog.Logger
@@ -83,7 +83,7 @@ func New(s Settings) (*Client, error) {
 
 var _ schema.API = (*Client)(nil)
 
-// ReadSchema implements schema.API (FR-012). Templates or attributes without
+// ReadSchema implements schema.API. Templates or attributes without
 // a slug cannot be matched and are skipped.
 func (c *Client) ReadSchema(ctx context.Context) (schema.Current, error) {
 	res, resp, err := c.sdk.SchemaAPI.GetProjectSchema(ctx).Execute() //nolint:bodyclose // Execute drains and closes the body
@@ -123,7 +123,7 @@ func (c *Client) ReadSchema(ctx context.Context) (schema.Current, error) {
 	return cur, nil
 }
 
-// MyPermissions returns the permission strings of the token (FR-027 pre-flight).
+// MyPermissions returns the permission strings of the token. A caller can use it to check access before it writes.
 func (c *Client) MyPermissions(ctx context.Context) ([]string, error) {
 	res, resp, err := c.sdk.AuthAPI.GetMyPermissions(ctx).Execute() //nolint:bodyclose // Execute drains and closes the body
 	if err != nil {

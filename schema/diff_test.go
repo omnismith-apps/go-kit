@@ -26,7 +26,7 @@ func kinds(p schema.Plan) string {
 	return strings.Join(out, " ")
 }
 
-// US-1/1: empty project → create template, attributes, options; bindings ride on creation.
+// Empty project → create template, attributes, options; bindings ride on creation.
 func TestDiff_EmptyProject(t *testing.T) {
 	p := schema.Diff(desired(), schema.Current{})
 	if len(p.Conflicts) != 0 {
@@ -51,7 +51,7 @@ func TestDiff_EmptyProject(t *testing.T) {
 	}
 }
 
-// US-1/3, FR-014, FR-018: everything present (with different names) → no changes.
+// Everything present (with different names) → no changes.
 func TestDiff_NoChanges(t *testing.T) {
 	cur := schema.Current{
 		Templates: map[string]schema.CurrentTemplate{
@@ -69,7 +69,7 @@ func TestDiff_NoChanges(t *testing.T) {
 	}
 }
 
-// US-2/2, FR-017: attribute exists elsewhere → bind, preserving existing bindings.
+// Attribute exists elsewhere → bind, preserving existing bindings.
 func TestDiff_BindExisting(t *testing.T) {
 	cur := schema.Current{
 		Templates: map[string]schema.CurrentTemplate{
@@ -97,7 +97,7 @@ func TestDiff_BindExisting(t *testing.T) {
 	}
 }
 
-// FR-015: kind and data-type conflicts; FR-016: options add / ignore extra / case-sensitive.
+// Kind and data-type conflicts. Options: add, ignore extra, case-sensitive.
 func TestDiff_ConflictsAndOptions(t *testing.T) {
 	cur := schema.Current{
 		Templates: map[string]schema.CurrentTemplate{"host": {ID: "t1", Slug: "host", AttributeIDs: []string{"a1", "a2", "a3"}}},
@@ -129,7 +129,7 @@ func TestDiff_ConflictsAndOptions(t *testing.T) {
 	}
 }
 
-// FR-019: deterministic order regardless of input order.
+// Deterministic order regardless of input order.
 func TestDiff_Deterministic(t *testing.T) {
 	d := desired()
 	d.Templates = append(d.Templates, schema.DesiredTemplate{Slug: "disk", Name: "Disk"})
@@ -176,7 +176,7 @@ func TestDiff_KindMapping(t *testing.T) {
 	}
 }
 
-// Spec 003 FR-021 (amended 2026-09-25): the list options a plan would add, for
+// The list options a plan would add, for
 // the dry-run to show as publishable.
 func TestPlan_PendingOptions(t *testing.T) {
 	got := schema.Diff(desired(), schema.Current{}).PendingOptions()

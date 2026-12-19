@@ -30,7 +30,7 @@ func TestNew_Validates(t *testing.T) {
 	}
 }
 
-// FR-012: discovery → Current, including bindings, options and types.
+// Discovery → Current, including bindings, options and types.
 func TestReadSchema(t *testing.T) {
 	srv := omnitest.New()
 	defer srv.Close()
@@ -50,7 +50,7 @@ func TestReadSchema(t *testing.T) {
 	if a := cur.Attributes["cpu_arch"]; a.Type != "list" || strings.Join(a.Options, ",") != "amd64,arm64" || a.ID != h.AttributeIDs[0] {
 		t.Fatalf("cpu_arch: %+v", a)
 	}
-	// Spec 003 FR-012a: list item ids round-trip from discovery.
+	// List item ids round-trip from discovery.
 	if want := srv.Attributes()[0].OptionIDs; len(want) != 2 || cur.Attributes["cpu_arch"].OptionIDs["arm64"] != want["arm64"] || want["arm64"] == "" {
 		t.Fatalf("option ids: got %v want %v", cur.Attributes["cpu_arch"].OptionIDs, want)
 	}
@@ -110,7 +110,7 @@ func TestWrites(t *testing.T) {
 	}
 }
 
-// FR-024: duplicate slug → schema.ErrAlreadyExists; FR-027 & friends: sentinels.
+// A duplicate slug gives schema.ErrAlreadyExists. Other statuses give the sentinels.
 func TestErrorMapping(t *testing.T) {
 	srv := omnitest.New()
 	defer srv.Close()

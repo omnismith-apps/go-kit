@@ -42,7 +42,7 @@ func (c *Client) FindEntities(ctx context.Context, templateID, attrSlug, value s
 }
 
 // EntityByKey returns the live record of the template
-// holding key (spec 011 FR-011). Only the id is wanted, so the projection asks
+// holding key. Only the id is wanted, so the projection asks
 // for the standard fields only.
 func (c *Client) EntityByKey(ctx context.Context, templateSlug, key string) (string, bool, error) {
 	res, resp, err := c.sdk.EntityAPI.GetEntityByKey(ctx, templateSlug).Key(key).Execute() //nolint:bodyclose // Execute drains and closes the body
@@ -60,9 +60,9 @@ func (c *Client) EntityByKey(ctx context.Context, templateSlug, key string) (str
 }
 
 // idDespiteDecodeError reads the id of a 2xx entity response the SDK could
-// not decode. The oneOf decoder of SDK v1.0.18 and v1.0.20 for attribute_values rejects an
-// empty object, which is what the API returns for a record with no values
-// (see docs/reference/omnismith-api-notes.md).
+// not decode. The oneOf decoder of SDK v1.0.18 and v1.0.20 for
+// attribute_values rejects an empty object, which is what the API returns for
+// a record with no values (see docs/omnismith-api-notes.md).
 func idDespiteDecodeError(resp *http.Response, err error) (string, bool) {
 	var gen *omnismithsdk.GenericOpenAPIError
 	if err == nil || resp == nil || resp.StatusCode/100 != 2 || !errors.As(err, &gen) {
@@ -78,7 +78,7 @@ func idDespiteDecodeError(resp *http.Response, err error) (string, bool) {
 }
 
 // UpsertByKey is one atomic create-or-update by key
-// (spec 011 FR-011). A 409 is recognisable as ErrKeyTaken.
+// A 409 is recognisable as ErrKeyTaken.
 func (c *Client) UpsertByKey(ctx context.Context, templateSlug, key string, attrs map[string]any) (string, bool, error) {
 	values, err := plainValues("upsert entity", attrs)
 	if err != nil {
@@ -93,7 +93,7 @@ func (c *Client) UpsertByKey(ctx context.Context, templateSlug, key string, attr
 }
 
 // CreateEntity creates an entity without a key. Resolution no longer uses
-// it; sandbox tests seed legacy host entities with it (spec 011 NFR-006).
+// it; tests that run against a real project use it to seed records without a key.
 func (c *Client) CreateEntity(ctx context.Context, templateSlug string, attrs map[string]any) (string, error) {
 	values, err := plainValues("create entity", attrs)
 	if err != nil {

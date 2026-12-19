@@ -48,7 +48,7 @@ func doneTypes(r schema.Result) string {
 	return strings.Join(out, " ")
 }
 
-// US-1/2, FR-023, FR-025: full apply on an empty project, then no-op (US-1/3).
+// Full apply on an empty project, then no-op.
 func TestApply_EmptyProject(t *testing.T) {
 	srv := omnitest.New()
 	defer srv.Close()
@@ -73,7 +73,7 @@ func TestApply_EmptyProject(t *testing.T) {
 	if res.Resolved.Templates["host"] != tpls[0].ID || res.Resolved.Attributes["cpu_model"] == "" || len(res.Resolved.Attributes) != 3 {
 		t.Fatalf("resolved: %+v", res.Resolved)
 	}
-	// Spec 003 FR-012a: options created in this run have ids in Resolved.
+	// Options created in this run have ids in Resolved.
 	if items := res.Resolved.ListItems["cpu_arch"]; len(items) != 2 || items["arm64"] != srv.Attributes()[0].OptionIDs["arm64"] || items["arm64"] == "" {
 		t.Fatalf("list items: %+v", res.Resolved.ListItems)
 	}
@@ -91,7 +91,7 @@ func TestApply_EmptyProject(t *testing.T) {
 	}
 }
 
-// FR-022 / US-3/3: any conflict → nothing written.
+// Any conflict → nothing written.
 func TestApply_ConflictPreflight(t *testing.T) {
 	srv := omnitest.New()
 	defer srv.Close()
@@ -112,7 +112,7 @@ func TestApply_ConflictPreflight(t *testing.T) {
 	}
 }
 
-// FR-024: another actor creates the same attribute between our read and write
+// Another actor creates the same attribute between our read and write
 // → re-read, treat as existing, continue; final state converges.
 func TestApply_RaceObjectAppeared(t *testing.T) {
 	srv := omnitest.New()
@@ -159,7 +159,7 @@ func TestApply_RaceObjectAppeared(t *testing.T) {
 	}
 }
 
-// FR-024: "already exists" but the object is NOT there after re-read → the
+// "Already exists" but the object is NOT there after re-read → the
 // original error is surfaced, not an infinite loop.
 func TestApply_RaceObjectAbsent(t *testing.T) {
 	srv := omnitest.New()
@@ -180,7 +180,7 @@ func TestApply_RaceObjectAbsent(t *testing.T) {
 	}
 }
 
-// FR-026: a hard failure stops the run with a partial report; re-running is
+// A hard failure stops the run with a partial report; re-running is
 // safe and completes the rest.
 func TestApply_PartialFailureThenResume(t *testing.T) {
 	srv := omnitest.New()
@@ -210,7 +210,7 @@ func TestApply_PartialFailureThenResume(t *testing.T) {
 	}
 }
 
-// US-2/2, FR-017: bind an existing attribute; existing bindings preserved; a
+// Bind an existing attribute; existing bindings preserved; a
 // verification read follows binds and the resolved map is complete.
 func TestApply_BindPreservesAndVerifies(t *testing.T) {
 	srv := omnitest.New()
@@ -249,7 +249,7 @@ func TestApply_BindPreservesAndVerifies(t *testing.T) {
 	}
 }
 
-// FR-024 for options: the option appears between read and write → skipped.
+// For options: the option appears between read and write → skipped.
 func TestApply_OptionsRace(t *testing.T) {
 	srv := omnitest.New()
 	defer srv.Close()

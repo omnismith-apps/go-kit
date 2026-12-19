@@ -1,17 +1,3 @@
-// Package settle waits, briefly and boundedly, for omnistat's own writes to
-// become visible to the platform's reads.
-//
-// Omnismith processes writes asynchronously: a create or update is accepted
-// and answered before search and discovery reflect it (measured at roughly
-// 100–300 ms on the local API, spec 005 implementation notes). A caller that
-// reads back what it has just written — identity's re-search after creating
-// the host entity (spec 002 FR-012), schema reconciliation's re-read after a
-// create was refused as already existing (spec 001 FR-024) — must not treat
-// "not there yet" as "not there". It re-reads with this package until its own
-// condition holds or a fixed budget is spent, and then proceeds on what it
-// knows from its own write responses.
-//
-// The policy is injectable so that tests never sleep (constitution V).
 package settle
 
 import (

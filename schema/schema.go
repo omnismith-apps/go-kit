@@ -1,7 +1,3 @@
-// Package schema reconciles the desired schema (from manifests) with the
-// current schema of an Omnismith project: it computes a plan of additive
-// actions (spec 001 FR-012…019) and executes it (FR-022…026). Diffing is pure;
-// only Apply performs I/O, through the API interface.
 package schema
 
 import (
@@ -9,7 +5,7 @@ import (
 )
 
 // Current is the project schema as read from discovery, keyed by slug.
-// Templates and attributes without a slug are invisible to omnistat.
+// The reconciler cannot see templates and attributes without a slug.
 type Current struct {
 	Templates  map[string]CurrentTemplate
 	Attributes map[string]CurrentAttribute
@@ -32,13 +28,13 @@ type CurrentAttribute struct {
 	Name    string
 	Type    string
 	Options []string
-	// OptionIDs maps a list option's value to its item id (spec 003 FR-012a).
+	// OptionIDs maps a list option's value to its item id.
 	OptionIDs map[string]string
-	// RefTemplateID is the template a reference points to (spec 011 FR-004).
+	// RefTemplateID is the template a reference points to.
 	RefTemplateID string
 }
 
-// TypeOf maps a manifest kind to discovery's semantic type string (FR-014/015).
+// TypeOf maps a kind to the semantic type string of the discovery endpoint.
 func TypeOf(k Kind) string {
 	switch k {
 	case KindText:
@@ -48,13 +44,17 @@ func TypeOf(k Kind) string {
 	}
 }
 
-// ActionType is one of the four additive actions a plan may contain (FR-013).
+// ActionType is one of the four additive actions a plan may contain.
 type ActionType int
 
 const (
+	// CreateTemplate creates a template.
 	CreateTemplate ActionType = iota + 1
+	// CreateAttribute creates an attribute and binds it to templates.
 	CreateAttribute
+	// AddListOption adds one option to a list attribute.
 	AddListOption
+	// BindAttribute binds an existing attribute to one more template.
 	BindAttribute
 )
 
@@ -80,7 +80,7 @@ func (t ActionType) MarshalText() ([]byte, error) { return []byte(t.String()), n
 //
 //   - CreateTemplate: Template, Name, Description
 //   - CreateAttribute: Attribute, Name, Description, Kind, Templates (slugs to bind at creation), Component;
-//     for a reference also Target and Display (spec 011 FR-003)
+//     for a reference also Target and Display
 //   - AddListOption: Attribute, AttributeID (empty until the attribute is created), Option, Component
 //   - BindAttribute: Attribute, AttributeID, Template, TemplateIDs (existing ∪ target), Component
 type Action struct {
@@ -108,7 +108,7 @@ func (a Action) Slug() string {
 	return a.Attribute
 }
 
-// Conflict is an existing attribute whose kind contradicts a manifest (FR-015).
+// Conflict is an existing attribute whose kind contradicts the desired schema.
 type Conflict struct {
 	Slug      string `json:"attribute"`
 	Component string `json:"component,omitempty"`
@@ -134,8 +134,8 @@ type Plan struct {
 func (p Plan) Empty() bool { return len(p.Actions) == 0 && len(p.Conflicts) == 0 }
 
 // PendingOptions lists the list options the plan would add, as attribute slug →
-// option value. A dry-run shows values of these options as publishable instead
-// of dropping them (spec 003 FR-021).
+// option value. A dry run can treat values of these options as valid instead
+// of dropping them.
 func (p Plan) PendingOptions() map[string]map[string]bool {
 	out := map[string]map[string]bool{}
 	for _, a := range p.Actions {
@@ -150,9 +150,9 @@ func (p Plan) PendingOptions() map[string]map[string]bool {
 	return out
 }
 
-// Resolved maps desired slugs to platform ids after reconciliation (FR-025).
-// ListItems maps attribute slug → option value → list item id, which the
-// publisher needs to write list values (spec 003 FR-012a).
+// Resolved maps desired slugs to platform ids after reconciliation.
+// ListItems maps attribute slug → option value → list item id, which a caller
+// needs to write list values.
 type Resolved struct {
 	Templates  map[string]string
 	Attributes map[string]string
@@ -160,5 +160,5 @@ type Resolved struct {
 }
 
 // ResolvedFrom builds the id maps from a current schema, for callers that
-// verified the schema without applying (spec 003 FR-022).
+// verified the schema without applying.
 func ResolvedFrom(cur Current) Resolved { return resolvedFrom(cur) }

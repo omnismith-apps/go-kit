@@ -10,7 +10,7 @@ import (
 	"github.com/omnismith-apps/go-kit/schema"
 )
 
-// US-5/1, FR-024: N hosts applying at once against an empty project converge on
+// N processes applying at once against an empty project converge on
 // one template and one attribute per manifest entry, and all succeed.
 func TestApply_ConcurrentConverges(t *testing.T) {
 	srv := omnitest.New()

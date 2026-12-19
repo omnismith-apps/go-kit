@@ -11,12 +11,13 @@ import (
 	"github.com/omnismith-apps/go-kit/settle"
 )
 
-// maxRereads bounds the fleet-race loop (FR-024).
+// maxRereads bounds the loop that handles a concurrent create by another process.
 const maxRereads = 5
 
-// ConflictError is returned by Apply when the plan has conflicts (FR-022).
+// ConflictError is returned by Apply when the plan has conflicts.
 type ConflictError struct{ Conflicts []Conflict }
 
+// Error lists the conflicts.
 func (e *ConflictError) Error() string {
 	msgs := make([]string, len(e.Conflicts))
 	for i, c := range e.Conflicts {
@@ -28,7 +29,7 @@ func (e *ConflictError) Error() string {
 // ActionResult is one executed (or skipped) action.
 type ActionResult struct {
 	Action Action
-	// Skipped is true when the object turned out to exist already (FR-024).
+	// Skipped is true when the object turned out to exist already.
 	Skipped bool
 	Err     error
 }
@@ -41,9 +42,9 @@ type Result struct {
 	Resolved Resolved
 }
 
-// Apply reconciles desired onto the project whose current schema is cur
-// (FR-022…026), waiting for writes to become visible with the default settle
-// policy. It computes the plan itself so that display and execution can never
+// Apply reconciles desired onto the project whose current schema is cur.
+// It waits for writes to become visible with the default settle policy.
+// It computes the plan itself so that display and execution can never
 // disagree; the caller typically showed Diff(desired, cur) first.
 func Apply(ctx context.Context, api API, desired Desired, cur Current, log *slog.Logger) (Result, error) {
 	return ApplyWith(ctx, api, desired, cur, log, settle.Default())
@@ -54,18 +55,18 @@ func Apply(ctx context.Context, api API, desired Desired, cur Current, log *slog
 //
 // On a create refused with ErrAlreadyExists the schema is re-read: if the
 // object is present the action is skipped and the remaining plan is
-// recomputed; if it is absent the original error is returned (FR-024).
+// recomputed; if it is absent the original error is returned.
 // Because the platform processes writes asynchronously, "absent" is only
 // concluded once the re-read has waited out the settle policy: the object
 // that caused the refusal may simply not be visible yet.
 //
 // For the same reason no re-read is trusted to show this run's own writes.
 // Ids learned from write responses are kept even when a later read lacks them
-// (FR-025), and an object this run created is never created again because a
+// and an object this run created is never created again because a
 // read did not show it yet. Binds are the exception: re-binding is additive
 // and idempotent, and it is how a bind lost to a concurrent bind is redone.
 //
-// Any other error stops the run; re-running is safe (FR-026).
+// Any other error stops the run; re-running is safe.
 func ApplyWith(ctx context.Context, api API, desired Desired, cur Current, log *slog.Logger, p settle.Policy) (Result, error) {
 	if log == nil {
 		log = slog.Default()
@@ -78,7 +79,7 @@ func ApplyWith(ctx context.Context, api API, desired Desired, cur Current, log *
 	res.Resolved = resolvedFrom(cur)
 	remaining := plan.Actions
 	// A re-read is due after binds (verification, below). List item ids come
-	// from the create responses (spec 003 FR-012a), not from a re-read that may
+	// from the create responses, not from a re-read that may
 	// not show them yet.
 	reread := false
 
@@ -155,7 +156,7 @@ func logArgs(a Action) []any {
 // notYetDone drops the actions this run already performed — whether it
 // created the object or found it already there — except binds, which a
 // verification may legitimately need to redo. A read that lags behind this
-// run's writes makes its objects look missing; they are not (FR-024, FR-025).
+// run's writes makes its objects look missing; they are not.
 func notYetDone(actions []Action, done []ActionResult) []Action {
 	did := map[string]bool{}
 	for _, d := range done {
@@ -173,7 +174,7 @@ func notYetDone(actions []Action, done []ActionResult) []Action {
 
 // merge overlays ids this run learned from its own writes onto ids read from
 // discovery, so that a read which does not show those writes yet cannot drop
-// them (FR-025).
+// them.
 func merge(read, own Resolved) Resolved {
 	for slug, id := range own.Templates {
 		read.Templates[slug] = id

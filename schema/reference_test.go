@@ -21,7 +21,7 @@ func withLink() schema.Desired {
 	return d
 }
 
-// spec 011 FR-003, 001 FR-019: a missing host link is created after every
+// A missing link to a target template is created after every
 // other attribute, carrying its target and display attribute.
 func TestDiff_ReferenceCreatedAfterOtherAttributes(t *testing.T) {
 	p := schema.Diff(withLink(), schema.Current{})
@@ -51,7 +51,7 @@ func TestDiff_ReferenceCreatedAfterOtherAttributes(t *testing.T) {
 	}
 }
 
-// spec 011 FR-004: an existing host link matches when it points at the host
+// An existing link matches when it points at the target
 // template, whatever it displays; another target or another kind conflicts.
 func TestDiff_ExistingReference(t *testing.T) {
 	cur := func(refTarget string, typ string) schema.Current {
@@ -86,7 +86,7 @@ func TestDiff_ExistingReference(t *testing.T) {
 	}
 }
 
-// spec 011 FR-003: apply creates the reference with the ids the platform
+// Apply creates the reference with the ids the platform
 // requires, and the fake reports its target back.
 func TestApply_CreatesReference(t *testing.T) {
 	srv := omnitest.New()

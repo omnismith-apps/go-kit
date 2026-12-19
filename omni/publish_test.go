@@ -11,7 +11,7 @@ import (
 	"github.com/omnismith-apps/go-kit/omni/omnitest"
 )
 
-// Spec 003 FR-012: dimension update is one PATCH of backfill objects with
+// A dimension update is one PATCH of backfill objects with
 // string/bool values and RFC 3339 timestamps.
 func TestUpdateEntity(t *testing.T) {
 	srv := omnitest.New()
@@ -63,7 +63,7 @@ func TestUpdateEntity(t *testing.T) {
 	}
 }
 
-// FR-015: 404 and 422 map to sentinels with field errors.
+// 404 and 422 map to sentinels with field errors.
 func TestUpdateEntity_Errors(t *testing.T) {
 	srv := omnitest.New()
 	defer srv.Close()
@@ -84,7 +84,7 @@ func TestUpdateEntity_Errors(t *testing.T) {
 	}
 }
 
-// FR-012/017: metrics go by slug as strings with timestamps; 202 is success.
+// Metrics go by slug as strings with timestamps; 202 is success.
 func TestIngestMetrics(t *testing.T) {
 	srv := omnitest.New()
 	defer srv.Close()

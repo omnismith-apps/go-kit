@@ -35,9 +35,9 @@ func writes(srv *omnitest.Server) []string {
 	return out
 }
 
-// FR-025 on an asynchronous platform: discovery lags behind this run's own
+// On an asynchronous platform: discovery lags behind this run's own
 // writes. The ids a run learned from its write responses — templates,
-// attributes, and list items (spec 003 FR-012a) — must survive the stale
+// attributes, and list items — must survive the stale
 // verification read, and nothing this run created may be created again
 // because the read did not show it yet.
 func TestApply_StaleDiscoveryKeepsOwnWrites(t *testing.T) {
@@ -77,7 +77,7 @@ func TestApply_StaleDiscoveryKeepsOwnWrites(t *testing.T) {
 	}
 }
 
-// FR-024 on an asynchronous platform: another host created the attribute
+// On an asynchronous platform: another host created the attribute
 // moments earlier, so the create is refused, but discovery does not show the
 // object yet. The re-read waits for it rather than failing the run.
 func TestApply_RaceObjectAppearsLate(t *testing.T) {
@@ -112,7 +112,7 @@ func TestApply_RaceObjectAppearsLate(t *testing.T) {
 	}
 }
 
-// FR-024: an object that never appears within the budget is still the
+// An object that never appears within the budget is still the
 // original error — the wait is bounded.
 func TestApply_RaceObjectNeverAppears(t *testing.T) {
 	srv := omnitest.New()

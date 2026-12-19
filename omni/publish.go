@@ -23,7 +23,7 @@ type Backfill struct {
 
 // stamp renders an observation time the way the platform accepts it: UTC,
 // at most microsecond precision (RFC 3339 with nanoseconds is rejected with
-// 422 — found in the 003 sandbox run).
+// 422 — confirmed against the real API).
 func stamp(t time.Time) time.Time { return t.UTC().Truncate(time.Microsecond) }
 
 // UpdateEntity is a partial update

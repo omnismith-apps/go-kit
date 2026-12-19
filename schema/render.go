@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// PlanVersion is the JSON plan format version (FR-020). Best effort until 1.0.
+// PlanVersion is the JSON plan format version. Best effort until v1.
 const PlanVersion = 1
 
 // Text renders the plan for humans.
@@ -22,7 +22,7 @@ func (p Plan) Text() string {
 		case CreateAttribute:
 			kind := string(a.Kind)
 			if a.Target != "" {
-				kind += " → " + a.Target // a host link (spec 011 FR-003)
+				kind += " → " + a.Target // a link to the target template
 			}
 			fmt.Fprintf(&b, "+ attribute %s (%s) → %s%s\n", a.Attribute, kind, strings.Join(a.Templates, ", "), componentSuffix(a.Component))
 		case AddListOption:

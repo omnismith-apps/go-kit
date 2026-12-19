@@ -22,7 +22,7 @@ func newTestTransport(retries int, timeout time.Duration) (*transport, *[]time.D
 	return tr, &delays
 }
 
-// NFR-003: transient statuses are retried with backoff, then the last response
+// Transient statuses are retried with backoff, then the last response
 // is returned for mapping; the request body is replayed on every attempt.
 func TestTransport_RetriesTransientAndReplaysBody(t *testing.T) {
 	var calls atomic.Int32
@@ -96,7 +96,7 @@ func TestTransport_NoRetryOnClientError(t *testing.T) {
 	}
 }
 
-// NFR-003: every attempt has a deadline; a hung server yields a timeout error,
+// Every attempt has a deadline; a hung server yields a timeout error,
 // not a hang, and network errors are retried.
 func TestTransport_DeadlinePerAttempt(t *testing.T) {
 	var calls atomic.Int32

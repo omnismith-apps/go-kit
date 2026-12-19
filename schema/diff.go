@@ -4,10 +4,10 @@ import (
 	"sort"
 )
 
-// Diff computes the additive plan that turns cur into d (FR-013…019).
-// Matching is by slug only; name and description never matter (FR-014/018).
+// Diff computes the additive plan that turns cur into d.
+// Matching is by slug only; name and description never matter.
 // Options are compared exactly and case-sensitively; extra options in the
-// project are ignored (FR-016).
+// project are ignored.
 func Diff(d Desired, cur Current) Plan {
 	var p Plan
 
@@ -33,7 +33,7 @@ func Diff(d Desired, cur Current) Plan {
 	sort.Slice(attrs, func(i, j int) bool { return attrs[i].Slug < attrs[j].Slug })
 
 	// References are created after every other attribute, so that the display
-	// attribute they name exists first (spec 011 FR-003; FR-019 order kept).
+	// attribute they name exists first.
 	var refs, options, binds []Action
 	for _, a := range attrs {
 		want := TypeOf(a.Kind)
@@ -61,7 +61,7 @@ func Diff(d Desired, cur Current) Plan {
 		}
 		if a.Kind == KindReference {
 			// A host link must point at the host template; its display
-			// attribute is cosmetic and never compared (spec 011 FR-004).
+			// attribute is cosmetic and never compared.
 			if tpl, ok := cur.Templates[a.Target]; !ok || existing.RefTemplateID != tpl.ID {
 				p.Conflicts = append(p.Conflicts, Conflict{Slug: a.Slug, Component: a.Component,
 					Expected: "reference → " + a.Target, Actual: "reference → " + templateSlugOf(cur, existing.RefTemplateID)})
@@ -105,7 +105,7 @@ func Diff(d Desired, cur Current) Plan {
 		}
 	}
 	// Options keep manifest order within an attribute; attributes are already
-	// sorted, so the whole list is deterministic (FR-019).
+	// sorted, so the whole list is deterministic.
 	p.Actions = append(p.Actions, refs...)
 	p.Actions = append(p.Actions, options...)
 	sort.SliceStable(binds, func(i, j int) bool {
@@ -120,7 +120,7 @@ func Diff(d Desired, cur Current) Plan {
 }
 
 // templateSlugOf names a template by id for a conflict message, falling back
-// to the id when the template has no slug omnistat can see.
+// to the id when the template has no slug that the reconciler can see.
 func templateSlugOf(cur Current, id string) string {
 	for slug, t := range cur.Templates {
 		if t.ID == id {

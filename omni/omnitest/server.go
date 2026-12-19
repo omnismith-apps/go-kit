@@ -1,8 +1,3 @@
-// Package omnitest is an in-memory fake of the subset of the Omnismith API that
-// the omni client uses, served over httptest so tests exercise the real SDK.
-// It speaks the JSON shapes of the OpenAPI contract (v1.0.x) closely enough for the SDK's
-// generated models, enforces the auth and project headers, and offers fault
-// injection for race and failure tests.
 package omnitest
 
 import (
@@ -65,7 +60,7 @@ type Server struct {
 
 	// SearchLag and SchemaLag model the platform's asynchronous processing:
 	// the real API accepts a write before its reads reflect it (see
-	// docs/reference/omnismith-api-notes.md). An entity created through the
+	// docs/omnismith-api-notes.md). An entity created through the
 	// API is invisible to the next SearchLag entity searches; a schema write
 	// (template, attribute, list option, binding) is invisible to the next
 	// SchemaLag discovery reads. Lag is counted in reads, not time, so tests
@@ -76,7 +71,7 @@ type Server struct {
 	SchemaLag int
 	// UpsertRace makes the next UpsertRace upserts by key answer 409, as the
 	// platform does when a concurrent write took the key and its own retry
-	// could not run (spec 011 FR-011).
+	// could not run.
 	UpsertRace int
 	// batchFail holds the external keys whose next batch upsert fails, with
 	// the HTTP status of the per-op error.
@@ -111,7 +106,7 @@ type attribute struct {
 	AttributeType, DataType     int
 	Options                     []listItem
 	// RefTemplateID and RefAttributeID are a reference's target template and
-	// display attribute (spec 011 FR-003).
+	// display attribute.
 	RefTemplateID, RefAttributeID string
 }
 
@@ -128,7 +123,7 @@ type entity struct {
 	// hiddenUntil is the last search that does not see the entity (SearchLag).
 	hiddenUntil int
 	// ExternalKey is the key another system identifies the record by; unique
-	// among the live records of a template (spec 011 FR-007).
+	// among the live records of a template.
 	ExternalKey string
 }
 

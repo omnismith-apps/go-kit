@@ -20,7 +20,7 @@ type EntitySnapshot struct {
 }
 
 // AddEntity seeds an entity on the given template (by slug) and returns its id.
-// createdAt lets tests control FR-013 ordering; empty means now.
+// createdAt lets tests control the creation order; empty means now.
 func (s *Server) AddEntity(templateSlug string, values map[string]any, createdAt string) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -205,7 +205,7 @@ func (s *Server) attributeErrors(t *template, attrs map[string]any) map[string][
 }
 
 // liveByKey is the live record of a template holding key: the platform's
-// partial unique index (spec 011 FR-007).
+// partial unique index.
 func (s *Server) liveByKey(templateID, key string) *entity {
 	for _, e := range s.entities {
 		if e.TemplateID == templateID && e.ExternalKey == key && key != "" {
@@ -347,7 +347,7 @@ func (s *Server) EntityValues(id string) map[string]any {
 // `style: form, explode: false`). Values are strings, as the real
 // API returns them. The default shape is a slug → value map; `verbose=true`
 // returns the array of {id, slug, value, custom_value} objects instead — both
-// verified against the local API (spec 005 T009).
+// verified against the local API.
 func (s *Server) getEntity(w http.ResponseWriter, id string, q url.Values) {
 	e := s.entityByID(id)
 	if e == nil {

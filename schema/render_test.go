@@ -8,7 +8,7 @@ import (
 	"github.com/omnismith-apps/go-kit/schema"
 )
 
-// FR-020: human-readable and JSON (version 1) renderings.
+// The human-readable and JSON (version 1) renderings.
 func TestRender(t *testing.T) {
 	p := schema.Diff(desired(), schema.Current{})
 	p.Conflicts = append(p.Conflicts, schema.Conflict{Slug: "x", Expected: "text", Actual: "number"})

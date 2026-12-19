@@ -11,7 +11,7 @@ import (
 )
 
 // transport adds a per-attempt deadline, bounded jittered retries on transient
-// failures (NFR-003) and a User-Agent to every SDK request.
+// failures and a User-Agent to every SDK request.
 type transport struct {
 	base      http.RoundTripper
 	timeout   time.Duration

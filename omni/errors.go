@@ -38,6 +38,7 @@ type APIError struct {
 	Fields map[string][]string
 }
 
+// Error renders the status, the title, the code, the detail, and the field errors.
 func (e *APIError) Error() string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "omnismith: HTTP %d", e.Status)
