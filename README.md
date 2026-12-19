@@ -17,7 +17,7 @@ code that the applications [omnistat](https://github.com/omnismith-apps/omnistat
 ## Install
 
 ```sh
-go get github.com/omnismith-apps/go-kit@v0.1.0
+go get github.com/omnismith-apps/go-kit@v0.1.1
 ```
 
 The module needs Go 1.26 or later.

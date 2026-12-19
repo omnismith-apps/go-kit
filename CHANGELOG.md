@@ -6,6 +6,11 @@ The library is v0: the API can change in a minor version.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-19
+
+### Changed
+- Documentation: doc comments for the struct fields that are not obvious. No code change.
+
 ## [0.1.0] - 2026-12-19
 
 First release. The code comes from the applications omnistat and gpu-price-aggregator.
@@ -21,3 +26,7 @@ First release. The code comes from the applications omnistat and gpu-price-aggre
 - Package `omni/omnitest`: a fake Omnismith HTTP server for tests.
 - Documentation: a README, runnable examples, and notes about the API and the SDK in
   `docs/omnismith-api-notes.md`.
+
+[Unreleased]: https://github.com/omnismith-apps/go-kit/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/omnismith-apps/go-kit/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/omnismith-apps/go-kit/releases/tag/v0.1.0
